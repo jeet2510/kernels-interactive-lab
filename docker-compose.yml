@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    image: kernels-exhibition
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    # Uncomment to change site-wide settings without rebuilding (edit config.json, then refresh):
+    # volumes:
+    #   - ./config.json:/usr/share/nginx/html/config.json:ro

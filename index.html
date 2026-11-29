@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Ice Cream Shop Mystery: Kernels</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/styles.css"></head><body>
+<header><div id="tabs" role="tablist"></div>
+<div class="tools"><button id="pv">Previous</button><button id="nx">Next</button><button id="rp">Replay</button><button id="rs">Reset</button><button id="fs">Full screen</button></div>
+<div id="pg"><div id="bar"></div></div></header>
+<main>
+<section data-t="The shop">
+<h2>Who buys like whom?</h2>
+<p class="say">“Three customers walk in on a hot afternoon. One orders chocolate, one chocolate and vanilla, one mango. The owner wonders: who is most alike?”</p>
+<p>Give every flavour a slot. A 1 means “bought it”, a 0 means “didn’t”. Each customer becomes a vector. Toggle the boxes and watch the vectors change.</p>
+<div class="grid"><div class="panel"><table id="ct"></table>
+<label>Compare <select id="sp"></select> with <select id="sq"></select></label><div id="calc"></div></div>
+<div class="panel"><b>Similarity matrix</b> <button id="m1" aria-pressed="true">Dot product</button> <button id="m2">Cosine</button>
+<div id="mx" style="margin-top:8px"></div><p id="mxn" style="color:var(--mut)">Click a cell to see its calculation on the left.</p></div></div>
+<p>A raw dot product counts shared purchases, so a customer with a big basket scores high against everyone. Cosine similarity divides by the vector lengths and compares direction only. Euclidean distance asks how far apart two baskets are. They are related but give different answers.</p>
+<div class="q" id="q0"></div></section>
+
+<section data-t="Geometry">
+<h2>The geometry of similarity</h2>
+<p class="say">“A dot product is secretly an angle in disguise.”</p>
+<p>Drag the tip of either arrow. The dot product is xᵀy = Σ xᵢyᵢ = ‖x‖‖y‖cos θ. Perpendicular vectors (orthogonal) have dot product 0: no shared direction, like customers A and C.</p>
+<div class="grid"><canvas id="gc" width="480" height="360" aria-label="Draggable vectors"></canvas><div class="panel"><div id="gr"></div>
+<button id="gp">Make perpendicular</button> <button id="gs">Same direction, bigger</button></div></div>
+<div class="q" id="q1"></div></section>
+
+<section data-t="Kernel lab">
+<h2>Discovering kernels</h2>
+<p class="say">“The shop grows to hundreds of customers. Chocolate lovers also buy brownies; fruit lovers buy milkshakes. Straight-line comparisons miss these combinations.”</p>
+<p>A <b>kernel</b> measures similarity as an inner product in a feature space: K(x,y) = φ(x)ᵀφ(y), where φ re-describes each point with richer features (such as combinations of flavours). Kernel methods compute K directly without building φ(x).</p>
+<div class="grid"><div class="panel"><label>x = (<input id="x1" type="number" step=".5" value="1" style="width:60px">, <input id="x2" type="number" step=".5" value="2" style="width:60px">)</label>
+<label>y = (<input id="y1" type="number" step=".5" value="2" style="width:60px">, <input id="y2" type="number" step=".5" value="1" style="width:60px">)</label>
+<label>Degree d <input id="kd" type="range" min="1" max="5" value="2"> <b id="vd"></b></label>
+<label>Offset c <input id="kc" type="range" min="0" max="3" step=".5" value="1"> <b id="vc"></b></label>
+<label>Gamma γ <input id="kg" type="range" min=".05" max="3" step=".05" value=".5"> <b id="vg"></b></label><div id="kout"></div></div>
+<div><canvas id="rc" width="480" height="260" aria-label="RBF similarity against distance"></canvas><p style="color:var(--mut)">RBF similarity falls with distance. Thick: current γ. Thin: γ/4 and 4γ. Larger γ forgets distant points faster.</p></div></div>
+<p>Valid kernels are symmetric and their Gram matrix [K(xᵢ,xⱼ)] is positive semidefinite for every finite set of points (Mercer’s condition). Not every similarity score qualifies.</p>
+<div class="q" id="q2"></div></section>
+
+<section data-t="Higher dimensions">
+<h2>Entering higher dimensions</h2>
+<p class="say">“Two flavours of customers sit on opposite corners. No single line separates them.”</p>
+<p>XOR data: (−1,−1) and (1,1) are class <b class="A">A</b>; (−1,1) and (1,−1) are class <b class="B">B</b>. Add a feature with φ(x₁,x₂) = (x₁, x₂, x₁x₂). Drag the cube to rotate, then lift the points.</p>
+<div class="grid"><div><canvas id="xc" width="480" height="380" aria-label="3D feature space"></canvas>
+<label>Lift into feature space <input id="xt" type="range" min="0" max="1" step=".01" value="0"></label></div>
+<div class="panel"><p>At full lift, class <b class="A">A</b> sits at height +1 and class <b class="B">B</b> at −1, so the plane height = 0 separates them.</p>
+<label>Check the kernel identity for points <select id="xi"></select> and <select id="xj"></select></label><div id="xo"></div></div></div>
+<div class="q" id="q3"></div></section>
+
+<section data-t="AI: SVM">
+<h2>How AI uses kernels</h2>
+<p class="say">“A support vector machine draws the widest possible street between two groups.”</p>
+<p>Click the canvas to add a point of the chosen class; shift-click to remove one. The SVM is trained (simplified SMO) on every change. Dark line: boundary. Faint lines: margin. Ringed points: support vectors. Not every AI model uses kernels; SVMs and Gaussian processes do.</p>
+<div class="grid"><canvas id="sc" width="460" height="460" aria-label="SVM explorer"></canvas><div class="panel">
+<label>Class to add <select id="scl"><option value="1">A</option><option value="-1">B</option></select></label>
+<label>Kernel <select id="skt"><option value="lin">Linear</option><option value="poly">Polynomial</option><option value="rbf" selected>RBF</option></select></label>
+<label>Degree d <input id="sd" type="range" min="1" max="5" value="2"> <b id="svd"></b></label>
+<label>Offset c <input id="sc2" type="range" min="0" max="3" step=".5" value="1"> <b id="svc"></b></label>
+<label>Gamma γ <input id="sg" type="range" min=".1" max="5" step=".1" value="1"> <b id="svg"></b></label>
+<label>Softness C = 10^ <input id="sC" type="range" min="-1" max="2" step=".5" value="1"> <b id="svC"></b></label>
+<button id="p1">XOR</button> <button id="p2">Rings</button> <button id="p3">Clear</button><p id="sout" class="key"></p></div></div>
+<div class="q" id="q4"></div></section>
+
+<section data-t="The picture">
+<h2>The complete picture</h2>
+<p class="say">“From a shop counter to feature space, one idea: similarity is an inner product.”</p>
+<p><b>Customers → vectors → dot products → kernels K(x,y) = φ(x)ᵀφ(y) → feature spaces where curved problems become linear → SVMs.</b> Linear: xᵀy. Polynomial: (xᵀy + c)^d. RBF: exp(−γ‖x−y‖²), always 1 at distance 0 and decaying with distance.</p>
+<p>Run the checks to verify the mathematics used on this page against independent formulas.</p>
+<button id="tb">Run self-tests</button><div id="to" class="panel" style="margin-top:10px">Not run yet.</div></section>
+<footer id="cred" aria-label="Author details"></footer>
+</main>
+<script type="module" src="js/boot.js"></script></body></html>

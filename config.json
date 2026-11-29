@@ -1,0 +1,22 @@
+{
+  "siteOn": true,
+  "showCredentials": true,
+  "showQuizzes": true,
+  "showNarration": true,
+  "sections": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "profile": {
+    "name": "Jeet Pandya",
+    "programme": "M Tech AI & DS (Specialization in Cyber Security)",
+    "university": "National Forensic Sciences University, Gandhinagar",
+    "enrolment": "260103007019",
+    "course": "MTAI26-PC-101 Mathematical Foundation for Artificial Intelligence",
+    "faculty": "Dr Himesh Patel"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "kernels-ice-cream-shop",
+  "version": "1.0.0",
+  "description": "Interactive exhibition explaining kernels in mathematics and AI through an ice cream shop story.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  }
+}

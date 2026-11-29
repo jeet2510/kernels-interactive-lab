@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <title>Admin: Kernels exhibition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <main>
+        <h2>Admin</h2>
+        <p class="say">Switch parts of the exhibition on or off and edit the author details.</p>
+        <div class="panel">
+            <div id="f"></div>
+            <p><button id="save">Save in this browser</button> <button id="dl">Download config.json</button> <button
+                    id="reset">Reset this browser</button> <a href="../">Open site</a></p>
+            <p id="msg" class="fb" role="status"></p>
+        </div>
+        <p style="color:var(--mut)">This is a static site, so Save only changes what this browser shows. To apply
+            settings for every visitor, download <b>config.json</b> and replace the file in the project (or mount it in
+            Docker). This page is not password-protected.</p>
+    </main>
+    <script type="module">
+        import { CFG, KEY, SECTION_TITLES } from '../js/config.js';
+        const $ = s => document.querySelector(s);
+        const flags = [['siteOn', 'Site online (off shows an offline notice)'], ['showCredentials', 'Show author details in the footer'], ['showQuizzes', 'Show checkpoint questions'], ['showNarration', 'Show presenter narration lines']];
+        const PF = [['name', 'Name'], ['programme', 'Programme'], ['enrolment', 'Enrolment number'], ['course', 'Course'], ['faculty', 'Faculty'], ['university', 'University']];
+        const sw = (id, label, on) => { const l = document.createElement('label'); l.className = 'sw'; const i = document.createElement('input'); i.type = 'checkbox'; i.id = id; i.checked = !!on; l.append(i, label); return l; };
+        const fld = (id, label, v) => { const l = document.createElement('label'); l.className = 'fld'; const i = document.createElement('input'); i.id = id; i.value = v; l.append(label, i); return l; };
+        const h3 = t => Object.assign(document.createElement('h3'), { textContent: t });
+        $('#f').append(h3('Site'), ...flags.map(([k, t]) => sw(k, t, CFG[k])), h3('Sections'), ...SECTION_TITLES.map((t, i) => sw('s' + i, t, CFG.sections[i])), h3('Author details'), ...PF.map(([k, t]) => fld('p_' + k, t, CFG.profile[k])));
+        const read = () => ({ ...Object.fromEntries(flags.map(([k]) => [k, $('#' + k).checked])), sections: SECTION_TITLES.map((_, i) => $('#s' + i).checked), profile: Object.fromEntries(PF.map(([k]) => [k, $('#p_' + k).value])) });
+        $('#save').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(read())); $('#msg').textContent = 'Saved. Open the site to see the change.'; } catch (e) { $('#msg').textContent = 'Could not save: browser storage is unavailable.'; } };
+        $('#reset').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } location.reload(); };
+        $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(read(), null, 2) + '\n'], { type: 'application/json' })); a.download = 'config.json'; a.click(); };
+    </script>
+</body>
+
+</html>
